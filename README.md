@@ -1,5 +1,7 @@
 # Boğaz Yolu
 
+*Türkçe | [English](README.en.md)*
+
 İstanbul'da geçen, süreye karşı bir araba yarışı. Tarayıcıda çalışır, kurulum gerekmez. İki mod var:
 
 - **Boğaz Yolu:** Eminönü'nden yola çıkarsın. Her etabın sonundaki yol ayrımında Rumeli yakasını, Anadolu yakasını
