@@ -285,5 +285,24 @@ function commonStageChecks(st, S) {
   }
 }
 
+// ---------- etap seçimi: istenen etaptan başlama ----------
+{
+  for (const course of ['bogaz', 'tur']) {
+    TR.STAGES.forEach((S, idx) => {
+      if (S.course !== course) return;
+      const G = BY.newRace({ seed: 7, course, start: idx });
+      ok(G.route[0] === idx, `${course}: ${S.name} etabından başlar`);
+      ok(G.practice === (idx !== TR.COURSES[course].first), `${course}: ${S.name} deneme işareti doğru`);
+      ok(G.time > 20, `${course}: ${S.name} başlangıç süresi yeterli (${G.time})`);
+      // bot seçilen etaptan sona kadar sürebilmeli
+      run(G, NONE, 3.5);
+      run(G, bot([0, 1, 0, 1]), 600, (g) => g.result);
+      ok(G.result === 'goal', `${course}: ${S.name} etabından başlayan bot bitirdi (${G.result}, kalan ${G.time.toFixed(1)} sn)`);
+    });
+  }
+  const X = BY.newRace({ seed: 1, course: 'bogaz', start: TR.COURSES.tur.first });
+  ok(X.route[0] === 0 && !X.practice, 'başka modun etabı verilirse ilk etaptan başlar');
+}
+
 console.log(fails ? `${fails} hata, ${passes} geçti` : `core: ${passes} denetim geçti`);
 process.exit(fails ? 1 : 0);

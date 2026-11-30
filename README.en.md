@@ -9,6 +9,9 @@ A time-attack racing game set in Istanbul. It runs in the browser with nothing t
 
 **▶ Play:** https://hamikumbasar.github.io/bogaz-yolu/
 
+**Stage select:** the **ETAP SEÇ** screen in the main menu lets you start either mode from any stage (← → mode, ↑ ↓ stage).
+The starting time is scaled to the stage length. Runs started mid-route are practice runs and do not enter the high scores.
+
 **New: İstanbul Turbo.** A 3D race on the real map of Istanbul (Three.js + OpenStreetMap data): https://hamikumbasar.github.io/bogaz-yolu/turbo/ — details in [`turbo/README.md`](turbo/README.md).
 
 Plain HTML, CSS and JavaScript. All art, music and tracks were made for this project. The art is cartoon-style vector graphics drawn at the screen's native resolution, with Istanbul landmarks along the way: waterfront mansions, Rumelihisarı, the Maiden's Tower, Beylerbeyi Palace, ferries, simit sellers, tea gardens, both Bosphorus bridges, Hagia Sophia, Galata Tower, Çamlıca Tower and more.
