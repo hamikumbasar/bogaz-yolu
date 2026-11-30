@@ -1,6 +1,6 @@
 # Testleri çalıştırır ve oyunları GitHub Pages'te yayınlar:
-# https://hamikumbasae.github.io/bogaz-yolu/
-# https://hamikumbasae.github.io/bogaz-yolu/turbo/  (İstanbul Turbo)
+# https://hamikumbasar.github.io/bogaz-yolu/
+# https://hamikumbasar.github.io/bogaz-yolu/turbo/  (İstanbul Turbo)
 name: Pages
 
 on:

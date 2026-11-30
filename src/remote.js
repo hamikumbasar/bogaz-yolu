@@ -17,7 +17,7 @@
   // kumanda.html ile aynı olmalı.
   const PREFIX = 'bogazyolu-';
   const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  const SITE = 'https://hamikumbasae.github.io/bogaz-yolu/';
+  const SITE = 'https://hamikumbasar.github.io/bogaz-yolu/';
   const CODE_KEY = 'by-kumanda-kod';
   const params = new URLSearchParams(location.search);
 

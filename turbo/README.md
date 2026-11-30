@@ -2,7 +2,7 @@
 
 Gerçek İstanbul sokaklarında 3D yarış oyunu. İlk rota: **Sahil Yolu**. Cankurtaran'daki Kennedy Caddesi'nden başlıyor; Sarayburnu, Sirkeci, Eminönü, Galata Köprüsü, Karaköy, Tophane, Kabataş, Dolmabahçe, Beşiktaş ve Çırağan'dan geçip Ortaköy'de bitiyor (8,6 km).
 
-Oynamak için: **https://hamikumbasae.github.io/bogaz-yolu/turbo/**
+Oynamak için: **https://hamikumbasar.github.io/bogaz-yolu/turbo/**
 
 Oyun tarayıcıda çalışır, kurulum gerekmez. Bilgisayarı televizyona bağlayıp tam ekranda (F tuşu) oynamak için tasarlandı.
 

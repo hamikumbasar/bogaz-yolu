@@ -8,9 +8,9 @@
   Haliç'i, 1. Köprü'den Boğaz'ı geçip Anadolu'ya çıkarsın; Şile Otoyolu ve E-5'ten sonra Avrasya Tüneli ile
   denizin altından Avrupa'ya dönersin.
 
-**Oyna:** https://hamikumbasae.github.io/bogaz-yolu/
+**Oyna:** https://hamikumbasar.github.io/bogaz-yolu/
 
-**Yeni oyun: İstanbul Turbo.** Gerçek İstanbul haritası üzerinde 3D yarış: https://hamikumbasae.github.io/bogaz-yolu/turbo/
+**Yeni oyun: İstanbul Turbo.** Gerçek İstanbul haritası üzerinde 3D yarış: https://hamikumbasar.github.io/bogaz-yolu/turbo/
 Ayrıntılar `turbo/README.md` dosyasında.
 
 Düz HTML, CSS ve JavaScript. Bütün çizimler, müzikler ve pistler bu proje için yapıldı.
