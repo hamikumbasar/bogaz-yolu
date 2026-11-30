@@ -185,6 +185,8 @@
         }
       }
     }
+    if (app.screen === 'stages' && y < 22 && x < 70) { menuKey('back'); return; }
+    if (app.screen === 'stages' && y > 26 && y < 42) { menuKey(x < W / 2 ? 'left' : 'right'); return; }
     if (app.screen === 'race' && y < 30) pause();
     else if (app.screen === 'scores' && y > 28 && y < 48) menuKey(x < W / 2 ? 'left' : 'right');
     else if (['help', 'ending', 'over', 'scores'].includes(app.screen)) menuKey('ok');
@@ -255,11 +257,12 @@
     app.demo.bot = BOT(choices); app.demo.bgX = 0; app.demoT = 0;
     app.demo.countT = 0.01; // gösteride geri sayım yok
   }
-  function startRace(course) {
+  // start: etap seçiminden gelinirse başlanacak etabın sırası (TR.STAGES içinde)
+  function startRace(course, start) {
     AU.unlock();
     course = TR.COURSES[course] ? course : settings.course;
     if (settings.course !== course) { settings.course = course; saveSettings(); }
-    app.G = BY.newRace({ seed: Math.floor(Math.random() * 1e9), course, weather: pickWeather() });
+    app.G = BY.newRace({ seed: Math.floor(Math.random() * 1e9), course, weather: pickWeather(), start });
     app.hornT = 4 + Math.random() * 6;
     app.G.bgX = 0;
     app.screen = 'race'; app.lastStage = -1; app.banner = null;
@@ -269,11 +272,14 @@
   function pause() { if (app.screen !== 'race') return; app.screen = 'pause'; app.menu = 0; AU.sfx('pause'); AU.engineStop(); AU.stopRadio(); }
   function resume() { app.screen = 'race'; AU.playRadio(settings.radio); }
   function toTitle() { app.screen = 'title'; app.menu = settings.course === 'tur' ? 1 : 0; app.G = null; AU.engineStop(); AU.playRadio(settings.radio); newDemo(); }
+  // Etap seçimi: modun bütün etapları sırasıyla (Boğaz Yolu'nda katman katman, sonra soldan sağa)
+  function stageList(course) { const L = []; TR.STAGES.forEach((S, i) => { if (S.course === course) L.push(i); }); return L; }
+  function toStages() { app.screen = 'stages'; app.stageCourse = settings.course; app.menu = 0; }
   function qualifies(score, course) { const L = app.scores[course]; return score > 0 && (L.length < 5 || score > L[L.length - 1].s); }
   function finishRun() {
     const G = app.G;
     app.scoreCourse = G.course;
-    if (qualifies(G.score, G.course)) { app.screen = 'name'; app.name = ['A', 'A', 'A']; app.nameIdx = 0; }
+    if (!G.practice && qualifies(G.score, G.course)) { app.screen = 'name'; app.name = ['A', 'A', 'A']; app.nameIdx = 0; }
     else { app.screen = 'scores'; app.endT = 0; app.newEntry = null; }
   }
   function saveName() {
@@ -292,6 +298,7 @@
     const items = [
       { label: 'BOĞAZ YOLU', act: () => startRace('bogaz'), course: 'bogaz' },
       { label: 'İSTANBUL TURU', act: () => startRace('tur'), course: 'tur' },
+      { label: 'ETAP SEÇ', act: toStages },
       { label: 'HAVA: ' + WEATHER_NAMES[settings.weather], adjust: (d) => {
         const i = WEATHER_OPTS.indexOf(settings.weather), n = WEATHER_OPTS.length;
         settings.weather = WEATHER_OPTS[(i + (d < 0 ? n - 1 : 1)) % n]; saveSettings(); newDemo();
@@ -313,6 +320,13 @@
       const it = items[Math.min(app.menu, items.length - 1)];
       if ((k === 'left' || k === 'right') && it.adjust) { it.adjust(k === 'left' ? -1 : 1); AU.sfx('move'); }
       if (k === 'ok' || k === 'start') { AU.unlock(); AU.sfx('select'); if (it.act) it.act(); else if (it.adjust) it.adjust(1); }
+    } else if (s === 'stages') {
+      const list = stageList(app.stageCourse), n = list.length;
+      if (k === 'up') { app.menu = (app.menu + n - 1) % n; AU.sfx('move'); }
+      if (k === 'down') { app.menu = (app.menu + 1) % n; AU.sfx('move'); }
+      if (k === 'left' || k === 'right') { app.stageCourse = app.stageCourse === 'tur' ? 'bogaz' : 'tur'; app.menu = 0; AU.sfx('move'); }
+      if (k === 'ok' || k === 'start') { AU.sfx('select'); startRace(app.stageCourse, list[Math.min(app.menu, n - 1)]); }
+      if (k === 'back') { app.screen = 'title'; app.menu = 2; AU.sfx('select'); }
     } else if (s === 'help') {
       if (k === 'ok' || k === 'back' || k === 'start') { app.screen = 'title'; AU.sfx('select'); }
     } else if (s === 'race') {
@@ -322,7 +336,7 @@
       if (k === 'up') { app.menu = (app.menu + 2) % 3; AU.sfx('move'); }
       if (k === 'down') { app.menu = (app.menu + 1) % 3; AU.sfx('move'); }
       if (k === 'start' || k === 'back') resume();
-      if (k === 'ok') { AU.sfx('select'); if (app.menu === 0) resume(); else if (app.menu === 1) startRace(app.G.course); else toTitle(); }
+      if (k === 'ok') { AU.sfx('select'); if (app.menu === 0) resume(); else if (app.menu === 1) startRace(app.G.course, app.G.route[0]); else toTitle(); }
       void items;
     } else if (s === 'ending') {
       if (app.endT > 2.5 && (k === 'ok' || k === 'start')) finishRun();
@@ -400,7 +414,7 @@
       app.hornT -= dt;
       if (app.hornT <= 0) { AU.sfx('duduk'); app.hornT = 13 + Math.random() * 10; }
     }
-    if (app.screen === 'title' || app.screen === 'help' || app.screen === 'scores') {
+    if (app.screen === 'title' || app.screen === 'help' || app.screen === 'scores' || app.screen === 'stages') {
       if (!app.demo) newDemo();
       app.demoT += dt;
       acc += dt;
@@ -420,7 +434,7 @@
       }
       if (n >= 6) acc = 0;
       if (app.banner) { app.banner.t -= dt; if (app.banner.t <= 0) app.banner = null; }
-      if (G.cur !== app.lastStage && G.phase !== 'count') { app.lastStage = G.cur; if (G.cur === 0) { const S = TR.STAGES[G.route[0]]; app.banner = { a: '1. ETAP', b: up(S.name), t: 3 }; } }
+      if (G.cur !== app.lastStage && G.phase !== 'count') { app.lastStage = G.cur; if (G.cur === 0) { const S = TR.STAGES[G.route[0]]; app.banner = { a: `${S.num}. ETAP`, b: up(S.name), t: 3 }; } }
       AU.engineUpdate(G.speed / BY.MAX, G.phase === 'count' ? inp.gas : inp.gas, true, G.skid, G.offroad && G.speed > BY.MAX * 0.1);
       if (G.result === 'goal') { app.screen = 'ending'; app.endT = 0; AU.engineStop(); }
       else if (G.result === 'over') { app.screen = 'over'; app.overT = 0; AU.engineStop(); }
@@ -596,7 +610,7 @@
     logo(W / 2, 40);
     const items = titleItems();
     app.menu = Math.min(app.menu, items.length - 1);
-    menu(items, 73, app.menu, items.length > 6 ? 13.8 : 14.5, 210);
+    menu(items, 73, app.menu, items.length > 8 ? 13.2 : items.length > 6 ? 13.8 : 14.5, 210);
     // seçilen arabanın önizlemesi
     if (items[app.menu].car) {
       const img = ART.player(0, false, settings.color);
@@ -631,6 +645,30 @@
     for (const [img, w] of sample) { const h = w * img.lh / img.lw; ctx.drawImage(img, x, 192 - h, w, h); x += w + 12; }
     if (Math.floor(app.t * 2) % 2) text('DEVAM İÇİN Z', W / 2, H - 22, '#f4c531', 6.6, 'center');
     app.menuItems = [];
+  }
+  function drawStages() {
+    RD.render(ctx, app.demo, { color: 'kirmizi' });
+    screenDim(0.5);
+    panel(4, 4, 52, 14, 7); tri(13, 11, 3, -1, '#c8ccdc'); text('GERİ', 21, 6.8, '#c8ccdc', 6.4, 'left', null);
+    text('ETAP SEÇ', W / 2, 6, '#f4c531', 10, 'center');
+    const c = app.stageCourse, list = stageList(c);
+    text(TR.COURSES[c].name, W / 2, 29, '#9af4e4', 7, 'center', null);
+    tri(W / 2 - 62, 32.6, 3.2, -1, '#9af4e4'); tri(W / 2 + 62, 32.6, 3.2, 1, '#9af4e4');
+    const gap = 13.4, y0 = 52, w = 250, x0 = W / 2 - w / 2;
+    app.menu = Math.min(app.menu, list.length - 1);
+    panel(x0, y0 - 7, w, list.length * gap + 5, 9, 'rgba(18,16,42,0.82)');
+    app.menuItems = [];
+    list.forEach((idx, i) => {
+      const S2 = TR.STAGES[idx], y = y0 + i * gap, on = i === app.menu;
+      if (on) { ART.rr(ctx, x0 + 4, y - 4.5, w - 8, gap - 1.5, 6.5); ctx.fillStyle = '#f4c531'; ctx.fill(); }
+      text(`${S2.num}. ETAP`, x0 + 14, y - 0.2, on ? '#2a1a10' : '#9af4e4', 6.4, 'left', null);
+      text(S2.name, x0 + 62, y - 0.2, on ? '#2a1a10' : '#fff8ec', S2.name.length > 30 ? 6 : 6.6, 'left', null, 500);
+      app.menuItems.push({ y, adjust: false });
+    });
+    const S2 = TR.STAGES[list[app.menu]];
+    let info = S2.ending ? 'Son etap: ' + TR.ENDINGS[S2.ending].title : S2.course === 'tur' ? 'Sonra: ' + TR.STAGES[S2.next].name : 'Yol ayrımıyla sürer';
+    text(info + '  ·  deneme: rekora girmez', W / 2, H - 22, '#aab0c8', 6, 'center', null, 500);
+    if (Math.floor(app.t * 2) % 2) text('BAŞLAMAK İÇİN Z   ← → MOD', W / 2, H - 12, '#f4c531', 6.4, 'center', null);
   }
   function drawEnding() {
     const G = app.G;
@@ -704,10 +742,11 @@
     ctx.setTransform(S, 0, 0, S, 0, 0);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'low';
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    if (!['title', 'pause'].includes(app.screen)) app.menuItems = [];
+    if (!['title', 'pause', 'stages'].includes(app.screen)) app.menuItems = [];
     switch (app.screen) {
       case 'title': drawTitle(); break;
       case 'help': drawHelp(); break;
+      case 'stages': drawStages(); break;
       case 'race': RD.render(ctx, app.G, { brake: app.lastInput && app.lastInput.brake, color: settings.color }); hud(app.G); break;
       case 'pause':
         RD.render(ctx, app.G, { color: settings.color }); hud(app.G);

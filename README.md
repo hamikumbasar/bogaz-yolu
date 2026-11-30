@@ -12,6 +12,9 @@
 
 **Oyna:** https://hamikumbasar.github.io/bogaz-yolu/
 
+**Etap seç:** Ana menüdeki **ETAP SEÇ** ekranından iki modun da istediğin etabından başlayabilirsin (← → mod, ↑ ↓ etap).
+Başlangıç süresi etabın uzunluğuna göre ayarlanır. Ortadan başlanan yarışlar deneme sayılır, rekor tablosuna girmez.
+
 **Yeni oyun: İstanbul Turbo.** Gerçek İstanbul haritası üzerinde 3D yarış: https://hamikumbasar.github.io/bogaz-yolu/turbo/
 Ayrıntılar `turbo/README.md` dosyasında.
 

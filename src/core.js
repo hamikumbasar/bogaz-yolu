@@ -59,18 +59,24 @@
     opts = opts || {};
     const course = TR.COURSES[opts.course] ? opts.course : 'bogaz';
     const weather = WEATHERS.includes(opts.weather) ? opts.weather : 'acik';
+    // opts.start: etap seçiminden başlanan etap (o moda ait olmalı). Başlangıç süresi etabın uzunluğuyla orantılanır;
+    // ilk etaptan başlamayan yarış deneme sayılır (practice), rekora girmez.
+    const first = TR.COURSES[course].first;
+    const start = Number.isInteger(opts.start) && STAGES[opts.start] && STAGES[opts.start].course === course ? opts.start : first;
+    const startTime = start === first ? TIMING[course].start
+      : Math.round(TIMING[course].start * TR.buildStage(start).bodyEnd / TR.buildStage(first).bodyEnd);
     const G = {
       course, weather, slipT: 0, slipDir: 0, splashT: 0,
       wrand: TR.rng(((opts.seed || 12345) ^ 0x5bd1e995) >>> 0),
       track: [], stages: [], route: [], cur: 0,
       pos: 0, speed: 0, px: 0, steerVis: 0,
-      phase: 'count', countT: 3.2, t: 0, time: TIMING[course].start, score: 0, ev: [],
+      phase: 'count', countT: 3.2, t: 0, time: startTime, score: 0, ev: [], practice: start !== first,
       cars: [], crashT: 0, crashDir: 1, offroad: false, bumpT: 0, skid: 0,
       lockSide: null, nextIdx: null, goalT: 0, result: null, lapTimes: [], stageT: 0,
       rand: TR.rng(opts.seed || 12345), passedGates: new Set(), extendShow: 0, lastExtend: 0,
       ending: null,
     };
-    appendStage(G, TR.COURSES[course].first, 0);
+    appendStage(G, start, 0);
     ensureNext(G);
     return G;
   }
